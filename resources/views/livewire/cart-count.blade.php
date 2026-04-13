@@ -1,0 +1,1 @@
+<h5 class="mb-3 mb-md-0">Shopping Cart ({{ $cartCount }} Items)</h5>

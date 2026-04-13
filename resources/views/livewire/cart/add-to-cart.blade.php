@@ -22,13 +22,12 @@
     </div>
 
 
-    <div class="col-auto px-0"><a class="btn btn-sm btn-outline-danger border border-300" href="#!"
-            data-bs-toggle="tooltip" data-bs-placement="top" title="Add to Wish List"><span
-                class="far fa-heart me-1"></span>282</a>
-
+    <div class="col-auto px-0">
+        @livewire('wishlist.add-to-wishlist', ['productId' => $product->id])
     </div>
 
     @error('quantity')
         <div class="text-danger">{{ $message }}</div>
     @enderror
+    
 </div>

@@ -95,7 +95,7 @@
                 </script>
 
                 @yield('contents')
-
+                @include('notifications.pop-up')
                 @include('web.layouts.include.bottom.footer')
             </div>
             <div class="modal fade" id="authentication-modal" tabindex="-1" role="dialog"
@@ -152,19 +152,18 @@
         </div>
     </main>
     <!-- ===============================================--><!--    End of Main Content--><!-- ===============================================-->
-
-
-    <script>
-        document.addEventListener('livewire:load', function() {
-            Livewire.on('close-popup', function() {
+<script>
+    document.addEventListener('livewire:load', function() {
+        window.addEventListener('delayedClosePopup', function() {
+            setTimeout(function() {
                 var popup = document.getElementById('popup-message');
-
                 if (popup) {
                     popup.style.display = 'none';
                 }
-            });
+            }, 3000);
         });
-    </script>
+    });
+</script>
 
 
 

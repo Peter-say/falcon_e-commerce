@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Dashboard\User\Payment;
+namespace App\Http\Controllers\Dashboards\User\Payment;
 
 use App\Http\Controllers\Controller;
 use App\Mail\OrderShipped;

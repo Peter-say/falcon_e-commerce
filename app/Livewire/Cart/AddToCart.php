@@ -7,6 +7,7 @@ use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
+use Illuminate\Support\Facades\Session;
 
 class AddToCart extends Component
 {
@@ -45,19 +46,19 @@ class AddToCart extends Component
         }
     }
 
-    public function emitEvent()
-    {
-        $this->dispatchBrowserEvent('closePopup');
-    }
+        public function emitEvent()
+        {
+            $this->dispatchBrowserEvent('delayedClosePopup');
+        }
 
     public function addToCart($id)
     {
         $this->validate();
-    
+
         if (Auth::check()) {
             $user = Auth::user();
             $userCart = Cart::where('user_id', $user->id)->first();
-    
+
             if (!$userCart) {
                 $userCart = new Cart();
                 $userCart->user_id = $user->id;
@@ -67,18 +68,18 @@ class AddToCart extends Component
         } else {
             // User is not authenticated (guest)
             $userCart = $this->getGuestCart();
-    
-            // Store the new item in the guest cart session
-            $cartItems = session()->get('cartItems', []);
+
+            $cartItems = Session::get('cartItems', []);
             $cartItems[] = [
                 'product_id' => $id,
                 'quantity' => $this->quantity,
                 'price' => $this->product->amount,
                 'size' => $this->size,
             ];
+            Session::put('cartItems', $cartItems);
             session()->put('cartItems', $cartItems);
         }
-    
+
         // Create a new cart item
         $data = [
             'cart_id' => $userCart->id,
@@ -88,14 +89,12 @@ class AddToCart extends Component
             'size' => $this->size,
         ];
         CartItem::create($data);
-    
+
         $this->resetInput(); // Reset the input field
-    
-        // $this->emit('cart-count', 'cartUpdated');
-    
+        $this->dispatch('cartUpdated');
         session()->flash('success_message', 'Item added to cart successfully');
     }
-    
+
 
     public function closePopup()
     {
@@ -104,8 +103,8 @@ class AddToCart extends Component
 
     private function getGuestCart()
     {
-        $sessionId = session()->getId();
-
+        $sessionId = Session::getId();
+       
         // Find or create a guest cart based on the session ID
         $guestCart = Cart::where('session_id', $sessionId)->first();
 
@@ -144,7 +143,7 @@ class AddToCart extends Component
                 $count = $cart->cartItems()->count();
             }
 
-            // Retrieve guest cart items from the session
+            $guestCartItems = Session::get('cartItems', []);
             $guestCartItems = session()->get('cartItems', []);
             $count += count($guestCartItems);
         } else {

@@ -10,13 +10,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Currency extends Model
 {
-    use SoftDeletes , SoftDeletes;
+    use SoftDeletes, SoftDeletes;
     public $table = "currencies";
 
     protected $fillable = [
         "name",
         "type",
-        "price_per_dollar",
         "short_name",
         "logo",
         "status",
@@ -26,5 +25,4 @@ class Currency extends Model
     {
         return $this->belongsTo(Product::class);
     }
-
 }

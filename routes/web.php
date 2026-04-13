@@ -44,7 +44,7 @@ Route::prefix('user')->as('user.')->group(function () {
       Route::get('checkout', [CheckoutController::class, 'checkout'])->name('checkout');
       Route::post('/place-order', [OrderController::class, 'placeOrder'])->name('place-order');
       Route::get('/orders', [OrderController::class, 'orders'])->name('orders');
-      Route::get('/order/{id}/products', [UserOrderController::class, 'orderProducts'])->name('order.products');
+      Route::get('/order/{id}/products', [OrderController::class, 'orderProducts'])->name('order.products');
       Route::get('/wishlist', [WishlistController::class, 'wishlist'])->name('wishlist');
 
       Route::get('transaction/{transaction_no}/view', [TransactionController::class, 'view'])->name('view.transaction');
@@ -59,11 +59,11 @@ Route::prefix('user')->as('user.')->group(function () {
 });
 
 Route::prefix('account')->as('account.')->group(function () {
-  Route::get('profile/index', [ProfileController::class, 'index'])->name('profile.index');
-  Route::put('profile/update', [ProfileController::class, 'update'])->name('profile.update');
+  // Route::get('profile/index', [ProfileController::class, 'index'])->name('profile.index');
+  // Route::put('profile/update', [ProfileController::class, 'update'])->name('profile.update');
 
-  Route::post('address', [AddressController::class, 'saveAddress'])->name('address.save');
-  Route::put('address', [AddressController::class, 'saveAddress'])->name('address.update');
+  // Route::post('address', [AddressController::class, 'saveAddress'])->name('address.save');
+  // Route::put('address', [AddressController::class, 'saveAddress'])->name('address.update');
 });
 
 // Route::middleware([

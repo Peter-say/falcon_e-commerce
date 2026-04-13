@@ -63,55 +63,17 @@ class ProductFactory extends Factory
         $faker = \Faker\Factory::create();
         $meta_keyword = implode(',', $faker->words(mt_rand(3, 5)));
 
-        $product_specifications = [
-            [
-                'label' => 'Processor',
-                'property' => '2.3GHz quad-core Intel Core i5',
-            ],
-            [
-                'label' => 'Memory',
-                'property' => '8GB of 2133MHz LPDDR3 onboard memory',
-            ],
-            [
-                'label' => 'Brand Name',
-                'property' => 'Apple',
-            ],
-            [
-                'label' => 'Model',
-                'property' => 'Mac Book Pro',
-            ],
-            [
-                'label' => 'Display',
-                'property' => '13.3-inch (diagonal) LED-backlit display with IPS technology',
-            ],
-            [
-                'label' => 'Storage',
-                'property' => '512GB SSD',
-            ],
-            [
-                'label' => 'Graphics',
-                'property' => 'Intel Iris Plus Graphics 655',
-            ],
-            [
-                'label' => 'Weight',
-                'property' => '7.15 pounds',
-            ],
-            [
-                'label' => 'Finish',
-                'property' => 'Silver, Space Gray',
-            ],
-
-        ];
+      
 
         $length = 5;
         $product_identification_number = '#' . rand(pow(10, $length - 1), pow(10, $length) - 1);
 
-        $product = Product::create([
+        return [
             'user_id' => 1,
             'category_id' => mt_rand(1, 2),
             'store_id' => mt_rand(1, 5),
             'brand_id' => mt_rand(1, 5),
-            'currency_id' => 1,
+            'currency_id' => getCurrency()->id,
             'name' => $name = $this->faker->sentence($nbWords = rand(10, 15), $variableNbWords = true),
             'slug' => Str::slug($name),
             'amount' => $amount = $this->faker->randomFloat(8, 2, 1000),
@@ -128,16 +90,6 @@ class ProductFactory extends Factory
             'images' => $serializedImagePaths,
             'stock_status' => 'Available',
             'status' => 'active',
-        ]);
-
-
-        foreach ($product_specifications as $spec) {
-            $product->specifications()->create([
-                'label' => $spec['label'],
-                'property' => $spec['property'],
-            ]);
-        }
-
-        return $product->toArray();
+        ];
     }
 }

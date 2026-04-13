@@ -43,9 +43,9 @@
                     <p class="fs--1">{{ $product->meta_description }}</p>
                     <h4 class="d-flex align-items-center"><span
                             class="text-warning me-2">${{ $product->amount }}</span><span class="me-1 fs--1 text-500"><del
-                                class="me-1">${{ $product->discount_price }}</del><strong>-{{ number_format($product->discount_percent) }}%</strong></span>
+                                class="me-1">{{currencySymbol()}}{{ $product->discount_price }}</del><strong>-{{ number_format($product->discount_percent) }}%</strong></span>
                     </h4>
-                    <p class="fs--1 mb-1"> <span>Shipping Cost: </span><strong>$50</strong></p>
+                    <p class="fs--1 mb-1"> <span>Shipping Cost: </span><strong>{{currencySymbol()}}50</strong></p>
                     <p class="fs--1">Stock: <strong class="text-success">{{ $product->stock_status }}</strong></p>
                     <p class="fs--1 mb-3">Tags:
                         @foreach (explode(',', $product->meta_keyword) as $keyword)
@@ -216,8 +216,8 @@
                                             href="#!">{{ $product->category->name }}</a>
                                     </p>
                                     <h5 class="fs-md-2 text-warning mb-0 d-flex align-items-center mb-3">
-                                        ${{ $product->amount }}</h5>
-                                    <p class="fs--1 mb-1">Shipping Cost: <strong>$65</strong></p>
+                                        {{currencySymbol()}}{{ $product->amount }}</h5>
+                                    <p class="fs--1 mb-1">Shipping Cost: <strong>{{currencySymbol()}}65</strong></p>
                                     <p class="fs--1 mb-1">Stock: <strong
                                             class="text-danger">{{ $product->stock_status }}</strong></p>
                                 </div>

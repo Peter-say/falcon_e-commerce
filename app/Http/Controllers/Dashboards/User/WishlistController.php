@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Dashboard\User;
+namespace App\Http\Controllers\Dashboards\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Wishlist;
@@ -12,7 +12,7 @@ class WishlistController extends Controller
     public function wishlist()
     {
         $user = Auth::user();
-        $wishlist = Wishlist::with('product')->where('user_id', $user->id)->get();
-        return view('web.shop.wishlist', compact('wishlist'));
+        // $wishlist = Wishlist::with('product')->where('user_id', $user->id)->get();
+        return view('dashboard.user.wishlist.list');
     }
 }

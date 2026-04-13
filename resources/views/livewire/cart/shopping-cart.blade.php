@@ -13,7 +13,7 @@
         @foreach ($cartItems as $item => $cartItem)
             <div class="row gx-card mx-0 align-items-center border-bottom border-200">
                 <div class="col-8 py-3">
-                    <div class="d-flex align-items-center"><a href="product/product-details.html">
+                    <div class="d-flex align-items-center"><a href="{{route('shop.product.details', $cartItem->product->slug)}}">
 
                             <img class="img-fluid rounded-1 me-3 d-none d-md-block"
                                 src="{{ asset('product/images/' . json_decode($cartItem->product->images)[0]) }}" alt=""
@@ -22,7 +22,7 @@
 
                         <div class="flex-1">
                             <h5 class="fs-0"><a class="text-900"
-                                    href="product/product-details.html">{{ $cartItem->product->name }}</a></h5>
+                                    href="{{route('shop.product.details', $cartItem->product->slug)}}">{{ $cartItem->product->name }}</a></h5>
                             <div class="fs--2 fs-md--1"><a class="text-danger" href="#!" wire:click="removeFromCart({{$item}})">Remove</a></div>
                         </div>
                     </div>
@@ -43,7 +43,7 @@
                             </div>
                         </div>
                         <div class="col-md-4 text-end ps-0 order-0 order-md-1 mb-2 mb-md-0 text-600">
-                           ${{ $cartItem->price * $cartItem->quantity }}</div>
+                           {{currencySymbol()}}{{ $cartItem->price * $cartItem->quantity }}</div>
                     </div>
                 </div>
             </div>
@@ -55,7 +55,7 @@
             <div class="col px-0">
                 <div class="row gx-card mx-0">
                     <div class="col-md-8 py-2 d-none d-md-block text-center">{{count($cartItems)}} (items)</div>
-                    <div class="col-12 col-md-4 text-end py-2">${{$totalPrice}}</div>
+                    <div class="col-12 col-md-4 text-end py-2">{{currencySymbol()}}{{$totalPrice}}</div>
                 </div>
             </div>
         </div>

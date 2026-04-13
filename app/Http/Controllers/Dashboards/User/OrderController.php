@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Dashboard\User;
+namespace App\Http\Controllers\Dashboards\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Address;

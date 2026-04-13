@@ -7,6 +7,7 @@ use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
+use Illuminate\Support\Facades\Session;
 
 class GeneralCart extends Component
 {
@@ -34,31 +35,19 @@ class GeneralCart extends Component
         'size.nullable' => 'Please select a size.',
     ];
 
-    public function incrementQuantity()
-    {
-        $this->quantity++;
-    }
-
-    public function decrementQuantity()
-    {
-        if ($this->quantity > 1) {
-            $this->quantity--;
-        }
-    }
 
     public function emitEvent()
     {
-        $this->dispatchBrowserEvent('closePopup');
+        $this->dispatchBrowserEvent('delayedClosePopup');
     }
 
     public function addToCart($id)
     {
-        $this->validate();
-    
+
         if (Auth::check()) {
             $user = Auth::user();
             $userCart = Cart::where('user_id', $user->id)->first();
-    
+
             if (!$userCart) {
                 $userCart = new Cart();
                 $userCart->user_id = $user->id;
@@ -68,35 +57,32 @@ class GeneralCart extends Component
         } else {
             // User is not authenticated (guest)
             $userCart = $this->getGuestCart();
-    
+
             // Store the new item in the guest cart session
             $cartItems = session()->get('cartItems', []);
             $cartItems[] = [
                 'product_id' => $id,
-                'quantity' => $this->quantity,
+                'quantity' => $this->quantity ?? 1,
                 'price' => $this->product->amount,
                 'size' => $this->size,
             ];
             session()->put('cartItems', $cartItems);
         }
-    
+
         // Create a new cart item
         $data = [
             'cart_id' => $userCart->id,
             'product_id' => $id,
-            'quantity' => $this->quantity,
+            'quantity' => $this->quantity ?? 1,
             'price' => $this->product->amount,
             'size' => $this->size,
         ];
-        CartItem::create($data);
-    
-        $this->resetInput(); // Reset the input field
-    
-        // $this->emit('cart-count', 'cartUpdated');
-    
+
+        $cart = CartItem::create($data);
+        $this->dispatch('cartUpdated');
         session()->flash('success_message', 'Item added to cart successfully');
     }
-    
+
 
     public function closePopup()
     {
@@ -105,7 +91,7 @@ class GeneralCart extends Component
 
     private function getGuestCart()
     {
-        $sessionId = session()->getId();
+        $sessionId = Session()->getId();
 
         // Find or create a guest cart based on the session ID
         $guestCart = Cart::where('session_id', $sessionId)->first();

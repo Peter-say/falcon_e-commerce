@@ -17,8 +17,8 @@ class CreateCurrenciesTable extends Migration
         Schema::create('currencies', function (Blueprint $table) {
             $table->id();
             $table->string("name");
-            $table->enum("type", [CurrencyConstants::CURRENCY_TYPE])->unique();
-            $table->double("price_per_dollar");
+            $table->string("short_name");
+            $table->string("type")->unique();
             $table->string("symbol")->unique();
             $table->string("status");
             $table->timestamps();

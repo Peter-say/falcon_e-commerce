@@ -14,7 +14,7 @@ class CartItem extends Model
 
     public function cart()
     {
-        return $this->belongsTo(Cart::class,'cart_id');
+        return $this->belongsTo(Cart::class, 'cart_id');
     }
 
     public function product()
@@ -23,13 +23,15 @@ class CartItem extends Model
     }
 
 
-    public static function associateGuestCartItems()
+    public function associateGuestCartItems()
     {
+        dd(Auth::user());
         if (Auth::check()) {
             // User is authenticated
             $user = Auth::user();
+            dd($user);
             $guestCartItems = session()->get('cartItems');
-
+            dd($guestCartItems, 'there');
             if ($guestCartItems) {
                 // Associate the guest cart items with the authenticated user
                 foreach ($guestCartItems as $cartItemData) {
@@ -47,5 +49,10 @@ class CartItem extends Model
         }
     }
 
-   
+    public function calculateTotalPrice()
+    {
+        collect($this)->sum(function ($cartItem) {
+            return $cartItem->price * $cartItem->quantity;
+        });
+    }
 }

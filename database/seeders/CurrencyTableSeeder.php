@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Constants\Finance\CurrencyConstants;
+use App\Constants\CurrencyConstants;
 use App\Constants\StatusConstants;
 use App\Models\Currency;
 use Illuminate\Database\Seeder;
@@ -16,25 +16,25 @@ class CurrencyTableSeeder extends Seeder
      */
     public function run()
     {
-        $currencies = [
-            [
-                "name" => "US Dollar",
-                "type" => CurrencyConstants::DOLLAR_CURRENCY,
-                "price_per_dollar" => 1,
-                "symbol" => "$",
+        $currencies = [];
+
+        foreach (CurrencyConstants::CURRENCY_CODES as $code) {
+            $currencies[] = [
+                "name" => CurrencyConstants::CURRENCY_NAMES[$code],
+                "short_name" => $code,
+                "type" => $code,
+                "symbol" => CurrencyConstants::CURRENCY_SYMBOLS[$code],
                 "status" => StatusConstants::ACTIVE,
-            ],
-            [
-                "name" => "Nigerian Naira",
-                "type" => CurrencyConstants::NAIRA_CURRENCY,
-                "price_per_dollar" => 570,
-                "symbol" => "₦",
-                "status" => StatusConstants::ACTIVE
-            ],
-        ];
+            ];
+        }
 
         foreach ($currencies as $currency) {
-            Currency::create($currency);
+            // Check for an existing record based on the unique 'symbol'
+            $existingCurrency = Currency::where('symbol', $currency['symbol'])->first();
+
+            if (!$existingCurrency) {
+                Currency::create($currency);
+            }
         }
     }
 }

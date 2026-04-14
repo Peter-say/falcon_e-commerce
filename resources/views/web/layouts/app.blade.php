@@ -152,18 +152,23 @@
         </div>
     </main>
     <!-- ===============================================--><!--    End of Main Content--><!-- ===============================================-->
-<script>
-    document.addEventListener('livewire:load', function() {
-        window.addEventListener('delayedClosePopup', function() {
-            setTimeout(function() {
-                var popup = document.getElementById('popup-message');
+    <script>
+        window.addEventListener('delayedClosePopup', event => {
+            setTimeout(() => {
+                const popup = document.getElementById('popup-message');
                 if (popup) {
-                    popup.style.display = 'none';
+                    popup.style.transition = "opacity 0.5s ease";
+                    popup.style.opacity = "0";
+
+                    setTimeout(() => {
+                        // Instead of .remove(), we use display none 
+                        // to avoid DOM tree conflicts
+                        popup.style.display = 'none';
+                    }, 500);
                 }
             }, 3000);
         });
-    });
-</script>
+    </script>
 
 
 

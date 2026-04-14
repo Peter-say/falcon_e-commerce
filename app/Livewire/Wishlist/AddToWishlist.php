@@ -28,28 +28,34 @@ class AddToWishlist extends Component
         'product_id.required' => 'The product ID is missing.',
     ];
 
-    public function addToWishlist($productId)
+    public function addToWishlist($id)
     {
         if (!Auth::check()) {
             session()->flash('error_message', 'You must be logged in to add to wishlist.');
+            $this->dispatch('delayedClosePopup');
             return;
         }
-        if ($productId) {
 
-            $user = Auth()->user();
-            $wishlist = Wishlist::where('product_id', $productId)->where('user_id', $user->id)->first();
-            if ($wishlist) {
-                $this->dispatch('cartUpdated');
-                session()->flash('error_message', 'You already have the same product added to your wishlist.');
-                return;
-            }
-            Wishlist::firstOrCreate([
-                'user_id' => Auth::id(),
-                'product_id' => $productId,
-            ]);
-            $this->dispatch('cartUpdated');
-            session()->flash('success_message', 'item added to wishlist!');
+        $user = Auth::user();
+        $wishlist = Wishlist::where('product_id', $id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($wishlist) {
+            session()->flash('error_message', 'Product is already in your wishlist.');
+            $this->dispatch('delayedClosePopup');
+            return;
         }
+
+        Wishlist::create([
+            'user_id' => $user->id,
+            'product_id' => $id,
+        ]);
+
+        $this->dispatch('cartUpdated');
+        session()->flash('success_message', 'Item added to wishlist!');
+
+        $this->dispatch('delayedClosePopup');
     }
 
     public function removeFromCart($item)

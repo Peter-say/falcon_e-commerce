@@ -46,10 +46,10 @@ class AddToCart extends Component
         }
     }
 
-        public function emitEvent()
-        {
-            $this->dispatchBrowserEvent('delayedClosePopup');
-        }
+    public function emitEvent()
+    {
+        $this->dispatchBrowserEvent('delayedClosePopup');
+    }
 
     public function addToCart($id)
     {
@@ -57,40 +57,53 @@ class AddToCart extends Component
 
         if (Auth::check()) {
             $user = Auth::user();
-            $userCart = Cart::where('user_id', $user->id)->first();
-
-            if (!$userCart) {
-                $userCart = new Cart();
-                $userCart->user_id = $user->id;
-                $userCart->status = 'User';
-                $userCart->save();
-            }
+            $userCart = Cart::firstOrCreate(
+                ['user_id' => $user->id],
+                ['status' => 'User']
+            );
         } else {
-            // User is not authenticated (guest)
             $userCart = $this->getGuestCart();
 
-            $cartItems = Session::get('cartItems', []);
-            $cartItems[] = [
+            // Update Session for Guest
+            $cartItems = session()->get('cartItems', []);
+            $found = false;
+            foreach ($cartItems as &$item) {
+                if ($item['product_id'] == $id && $item['size'] == $this->size) {
+                    $item['quantity'] += $this->quantity;
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) {
+                $cartItems[] = [
+                    'product_id' => $id,
+                    'quantity' => $this->quantity,
+                    'price' => $this->product->amount,
+                    'size' => $this->size,
+                ];
+            }
+            session()->put('cartItems', $cartItems);
+        }
+
+        // Update Database (CartItem)
+        $cartItem = CartItem::where('cart_id', $userCart->id)
+            ->where('product_id', $id)
+            ->where('size', $this->size)
+            ->first();
+
+        if ($cartItem) {
+            $cartItem->increment('quantity', $this->quantity);
+        } else {
+            CartItem::create([
+                'cart_id' => $userCart->id,
                 'product_id' => $id,
                 'quantity' => $this->quantity,
                 'price' => $this->product->amount,
                 'size' => $this->size,
-            ];
-            Session::put('cartItems', $cartItems);
-            session()->put('cartItems', $cartItems);
+            ]);
         }
 
-        // Create a new cart item
-        $data = [
-            'cart_id' => $userCart->id,
-            'product_id' => $id,
-            'quantity' => $this->quantity,
-            'price' => $this->product->amount,
-            'size' => $this->size,
-        ];
-        CartItem::create($data);
-
-        $this->resetInput(); // Reset the input field
+        $this->resetInput();
         $this->dispatch('cartUpdated');
         session()->flash('success_message', 'Item added to cart successfully');
     }
@@ -104,7 +117,7 @@ class AddToCart extends Component
     private function getGuestCart()
     {
         $sessionId = Session::getId();
-       
+
         // Find or create a guest cart based on the session ID
         $guestCart = Cart::where('session_id', $sessionId)->first();
 

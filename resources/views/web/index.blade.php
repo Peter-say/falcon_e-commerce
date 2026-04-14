@@ -1,6 +1,7 @@
 @extends('web.layouts.app')
 
 @section('contents')
+
     @if ($products->count())
         <div class="card mb-3">
             <div class="card-body">
@@ -93,9 +94,8 @@
                                             class="fa fa-star text-warning"></span><span
                                             class="fa fa-star-half-alt text-warning star-icon"></span><span
                                             class="ms-1">(20)</span></div>
-                                    <div><a class="btn btn-sm btn-falcon-default me-2" href="#!"
-                                            data-bs-toggle="tooltip" data-bs-placement="top" title="Add to Wish List"><span
-                                                class="far fa-heart"></span></a>
+                                    <div>
+                                          @livewire('wishlist.general-wishlist', ['id' => $product->id])
                                         @livewire('cart.general-cart', ['id' => $product->id])
                                     </div>
                                 </div>

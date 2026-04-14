@@ -43,9 +43,9 @@
                     <p class="fs--1">{{ $product->meta_description }}</p>
                     <h4 class="d-flex align-items-center"><span
                             class="text-warning me-2">${{ $product->amount }}</span><span class="me-1 fs--1 text-500"><del
-                                class="me-1">{{currencySymbol()}}{{ $product->discount_price }}</del><strong>-{{ number_format($product->discount_percent) }}%</strong></span>
+                                class="me-1">{{ currencySymbol() }}{{ $product->discount_price }}</del><strong>-{{ number_format($product->discount_percent) }}%</strong></span>
                     </h4>
-                    <p class="fs--1 mb-1"> <span>Shipping Cost: </span><strong>{{currencySymbol()}}50</strong></p>
+                    <p class="fs--1 mb-1"> <span>Shipping Cost: </span><strong>{{ currencySymbol() }}50</strong></p>
                     <p class="fs--1">Stock: <strong class="text-success">{{ $product->stock_status }}</strong></p>
                     <p class="fs--1 mb-3">Tags:
                         @foreach (explode(',', $product->meta_keyword) as $keyword)
@@ -216,8 +216,8 @@
                                             href="#!">{{ $product->category->name }}</a>
                                     </p>
                                     <h5 class="fs-md-2 text-warning mb-0 d-flex align-items-center mb-3">
-                                        {{currencySymbol()}}{{ $product->amount }}</h5>
-                                    <p class="fs--1 mb-1">Shipping Cost: <strong>{{currencySymbol()}}65</strong></p>
+                                        {{ currencySymbol() }}{{ $product->amount }}</h5>
+                                    <p class="fs--1 mb-1">Shipping Cost: <strong>{{ currencySymbol() }}65</strong></p>
                                     <p class="fs--1 mb-1">Stock: <strong
                                             class="text-danger">{{ $product->stock_status }}</strong></p>
                                 </div>
@@ -229,11 +229,10 @@
                                         class="fa fa-star text-warning"></span><span
                                         class="fa fa-star-half-alt text-warning star-icon"></span><span
                                         class="ms-1">(20)</span></div>
-                                <div><a class="btn btn-sm btn-falcon-default me-2" href="#!"
-                                        data-bs-toggle="tooltip" data-bs-placement="top" title="Add to Wish List"><span
-                                            class="far fa-heart"></span></a><a class="btn btn-sm btn-falcon-default"
-                                        href="#!" data-bs-toggle="tooltip" data-bs-placement="top"
-                                        title="Add to Cart"><span class="fas fa-cart-plus"></span></a></div>
+                                <div>
+                                     @livewire('wishlist.general-wishlist', ['id' => $product->id])
+                                    @livewire('cart.general-cart', ['id' => $product->id])
+                                </div>
                             </div>
                         </div>
                     </div>

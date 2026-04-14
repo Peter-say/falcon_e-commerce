@@ -3,36 +3,37 @@
 namespace App\Http\Controllers\Dashboards\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Address;
 use App\Models\Cart;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CheckoutController extends Controller
 {
   public function checkout()
   {
-    // session for redirecting users to checout page
+    // Set redirect session
     session(['checkout_page' => route('user.dashboard.checkout')]);
 
-    $user = auth()->user();
-    $shipping_address = Address::where('user_id', $user->id)->first();
+    $user = auth()->user()->load(['addresses', 'wallet', 'cart.cartItems']);
+
     $cart = Cart::where('user_id', $user->id)->first();
+
     if ($cart) {
       $cartItems = $cart->cartItems;
-      $totalPrice = $cart->calculateTotalPrice() ?? 0;
-    } else {
-      $cartItems = [];
-      $totalPrice = 0;
     }
+    $cartItems = $cart->cartItems;
+  
+    $totalPrice = $cart ? $cart->calculateTotalPrice() : 0;
 
-    $wallet = $user->wallet;
+    // Fetch countries for the modal
+    $countries = DB::table('countries')->pluck('name', 'phonecode');
 
     return view('dashboard.user.cart.checkout', [
-      'user' => $user,
-      'shipping_address' => $shipping_address,
-      'cartItems' => $cartItems,
-      'totalPrice' => $totalPrice,
-      'wallet' => $wallet,
+      'user'             => $user,
+      'shipping_address' => $user->addresses, // Uses the relationship
+      'cartItems'        => $cartItems,
+      'totalPrice'       => $totalPrice,
+      'wallet'           => $user->wallet,
+      'countries'        => $countries,
     ]);
   }
 }

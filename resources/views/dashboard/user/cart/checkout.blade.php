@@ -25,26 +25,26 @@
                         <tr class="border-bottom">
                             <th class="ps-0">Subtotal</th>
                             <th class="pe-0 text-end">
-                                {{ $cartItems->sum('price') }}
+                                {{ formatCurrency($cartItems->sum('price')) }}
                             </th>
                         </tr>
-                        <tr class="border-bottom">
+                        {{-- <tr class="border-bottom">
                             <th class="ps-0">Coupon: <span class="text-success">40SITEWIDE</span></th>
                             <th class="pe-0 text-end">-$55</th>
-                        </tr>
+                        </tr> --}}
                         <tr class="border-bottom">
                             <th class="ps-0">Shipping</th>
-                            <th class="pe-0 text-end">$20</th>
+                            <th class="pe-0 text-end">{{currencySymbol()}}20</th>
                         </tr>
                         <tr>
                             <th class="ps-0 pb-0">Total</th>
-                            <th class="pe-0 text-end pb-0">$3320</th>
+                            <th class="pe-0 text-end pb-0">{{  formatCurrency($cartItems->sum('price')) }}</th>
                         </tr>
                     </table>
                 </div>
                 <div class="card-footer d-flex justify-content-between bg-light">
                     <div class="fw-semi-bold">Payable Total</div>
-                    <div class="fw-bold">$3320</div>
+                    <div class="fw-bold">{{  formatCurrency($cartItems->sum('price')) }}</div>
                 </div>
             </div>
         </div>
@@ -55,32 +55,43 @@
                         <div class="col-sm-auto">
                             <h5 class="mb-2 mb-sm-0">Your Shipping Address</h5>
                         </div>
-                        <div class="col-sm-auto"><a class="btn btn-falcon-default btn-sm" href="#!"><span
-                                    class="fas fa-plus me-2" data-fa-transform="shrink-2"></span>Add New Address </a></div>
+                        <div class="col-sm-auto">
+                            <button class="btn btn-falcon-default btn-sm" type="button" data-bs-toggle="modal"
+                                data-bs-target="#addAddressModal">
+                                <span class="fas fa-plus me-2" data-fa-transform="shrink-2"></span>Add New Address
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6 mb-3 mb-md-0">
-                            <div class="form-check mb-0 custom-radio radio-select"><input class="form-check-input"
-                                    id="address-1" type="radio" name="clientName" checked="checked" /><label
-                                    class="form-check-label mb-0 fw-bold d-block" for="address-1">Antony Hopkins<span
-                                        class="radio-select-content"><span> 2392 Main Avenue,<br />Pensaukee,<br />New
-                                            Jersey 02139<span class="d-block mb-0 pt-2">+(856)
-                                                929-229</span></span></span></label><a class="fs--1"
-                                    href="#!">Edit</a></div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="position-relative">
-                                <div class="form-check mb-0 custom-radio radio-select"><input class="form-check-input"
-                                        id="address-2" type="radio" name="clientName" /><label
-                                        class="form-check-label mb-0 fw-bold d-block" for="address-2">Robert Bruce<span
-                                            class="radio-select-content"><span>3448 Ile De France St #242<br />Fort
-                                                Wainwright, <br />Alaska, 99703<span class="d-block mb-0 pt-2">+(901)
-                                                    637-734</span></span></span></label><a class="fs--1"
-                                        href="#!">Edit</a></div>
+                    <div class="row" id="address-list-container">
+                        @forelse ($shipping_address as $addr)
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mb-0 custom-radio radio-select">
+                                    <input class="form-check-input" id="address-{{ $addr->id }}" type="radio"
+                                        name="address_id" value="{{ $addr->id }}" @checked($addr->is_default)>
+                                    <label class="form-check-label mb-0 fw-bold d-block" for="address-{{ $addr->id }}">
+                                        {{ auth()->user()->name }}
+                                        <span class="radio-select-content">
+                                            <span>
+                                                {{ $addr->address }}<br />
+                                                {{ $addr->state }}, {{ $addr->country }} {{ $addr->zip_code }}
+                                                <span class="d-block mb-0 pt-2">{{ $addr->phone_no }}</span>
+                                            </span>
+                                        </span>
+                                    </label>
+                                    <a class="fs--1 edit-address-btn" href="javascript:void(0)"
+                                        data-id="{{ $addr->id }}" data-address="{{ $addr->address }}"
+                                        data-state="{{ $addr->state }}" data-zip="{{ $addr->zip_code }}"
+                                        data-phone="{{ $addr->phone_no }}" data-country="{{ $addr->country }}"
+                                        data-default="{{ $addr->is_default }}">Edit</a>
+                                </div>
                             </div>
-                        </div>
+                        @empty
+                            <div class="col-12 text-center py-3">
+                                <p class="text-500">No addresses found. Please add one to continue.</p>
+                            </div>
+                        @endforelse
                     </div>
                 </div>
             </div>
@@ -89,77 +100,174 @@
                     <h5 class="mb-0">Payment Method</h5>
                 </div>
                 <div class="card-body">
-                    <form>
-                        <div class="form-check mb-0"><input class="form-check-input" type="radio" value=""
-                                id="credit-card" checked="checked" name="payment-method" /><label
-                                class="form-check-label mb-2 fs-1" for="credit-card">Credit Card</label></div>
-                        <div class="row gx-0 ps-2 mb-4">
-                            <div class="col-sm-8 px-3">
-                                <div class="mb-3"><label class="form-label ls text-uppercase text-600 fw-semi-bold mb-0"
-                                        for="inputNumber">Card Number</label><input class="form-control" id="inputNumber"
-                                        type="text" placeholder="•••• •••• •••• ••••" /></div>
-                                <div class="row align-items-center">
-                                    <div class="col-6"><label
-                                            class="form-label ls text-uppercase text-600 fw-semi-bold mb-0">Exp
-                                            Date</label><input class="form-control" type="text" placeholder="mm/yyyy" />
+                    <form id="payment-form">
+                        <div class="row gx-2">
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment-method" id="pay-stripe" checked
+                                    autocomplete="off">
+                                <label class="btn btn-outline-primary w-100 py-3" for="pay-stripe">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <i class="fab fa-stripe fa-2x mb-2"></i>
+                                        <span class="fw-bold">Stripe</span>
                                     </div>
-                                    <div class="col-6"><label
-                                            class="form-label ls text-uppercase text-600 fw-semi-bold mb-0">CVV<a
-                                                class="d-inline-block" href="#" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="Card verification value"><span
-                                                    class="fa fa-question-circle ms-2"></span></a></label><input
-                                            class="form-control" type="text" placeholder="123" maxlength="3"
-                                            pattern="[0-9]{3}" /></div>
-                                </div>
+                                </label>
                             </div>
-                            <div class="col-4 ps-3 text-center pt-2 d-none d-sm-block">
-                                <div class="rounded-1 p-2 mt-3 bg-100">
-                                    <div class="text-uppercase fs--2 fw-bold">We Accept</div><img
-                                        src="../../assets/img/icons/icon-payment-methods-grid.png" alt=""
-                                        width="120" />
-                                </div>
+
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="payment-method" id="pay-paystack"
+                                    autocomplete="off">
+                                <label class="btn btn-outline-primary w-100 py-3" for="pay-paystack">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <img src="../../assets/img/logos/paystack-logo.png" alt="Paystack"
+                                            height="32" class="mb-2">
+                                        <span class="fw-bold">Paystack</span>
+                                    </div>
+                                </label>
                             </div>
                         </div>
-                        <div class="form-check d-flex align-items-center"><input class="form-check-input" type="radio"
-                                value="" id="paypal" name="payment-method" /><label
-                                class="form-check-label mb-0 ms-2" for="paypal"><img
-                                    src="../../assets/img/icons/icon-paypal-full.png" height="20"
-                                    alt="" /></label></div>
-                        <div class="border-bottom border-dashed my-5"></div>
-                        <div class="row">
-                            <div class="col-md-7 col-xl-12 col-xxl-7 px-md-3 mb-xxl-0 position-relative">
-                                <div class="d-flex"><img class="me-3" src="../../assets/img/icons/shield.png"
-                                        alt="" width="60" height="60" />
+
+                        <div class="border-bottom border-dashed my-4"></div>
+
+                        <div class="row align-items-center">
+                            <div class="col-md-7 position-relative">
+                                <div class="d-flex align-items-start">
+                                    <img class="me-3" src="../../assets/img/icons/shield.png" alt="Shield"
+                                        width="50">
                                     <div class="flex-1">
-                                        <h5 class="mb-2">Buyer Protection</h5>
-                                        <div class="form-check mb-0"><input class="form-check-input"
-                                                id="protection-option-1" type="checkbox" checked="checked" /><label
-                                                class="form-check-label mb-0" for="protection-option-1"> <strong>Full
-                                                    Refund </strong>If you don't <br
-                                                    class="d-none d-md-block d-lg-none" />receive your order</label></div>
-                                        <div class="form-check"><input class="form-check-input" id="protection-option-2"
-                                                type="checkbox" checked="checked" /><label class="form-check-label mb-0"
-                                                for="protection-option-2"> <strong>Full or Partial Refund, </strong>If the
-                                                product is not as described in details</label></div><a
-                                            class="fs--1 ms-3 ps-2" href="#!">Learn More<span
-                                                class="fas fa-caret-right ms-1" data-fa-transform="down-2"> </span></a>
+                                        <h6 class="mb-1">Secure Checkout</h6>
+                                        <p class="fs--1 text-muted mb-0">
+                                            Your transaction is encrypted and processed securely via our payment partners.
+                                        </p>
+                                        <a class="fs--1" href="#!">Learn more about protection</a>
                                     </div>
                                 </div>
-                                <div class="vertical-line d-none d-md-block d-xl-none d-xxl-block"> </div>
+                                <div class="vertical-line d-none d-md-block"></div>
                             </div>
-                            <div
-                                class="col-md-5 col-xl-12 col-xxl-5 ps-lg-4 ps-xl-2 ps-xxl-5 text-center text-md-start text-xl-center text-xxl-start">
-                                <div class="border-bottom border-dashed d-block d-md-none d-xl-block d-xxl-none my-4">
-                                </div>
-                                <div class="fs-2 fw-semi-bold">All Total: <span class="text-primary">$3320</span></div>
-                                <button class="btn btn-success mt-3 px-5" type="submit">Confirm &amp; Pay</button>
-                                <p class="fs--1 mt-3 mb-0">By clicking <strong>Confirm & Pay </strong>button you agree to
-                                    the <a href="#!">Terms &amp; Conditions</a></p>
+
+                            <div class="col-md-5 text-center text-md-end mt-4 mt-md-0">
+                                <div class="fs-2 fw-semi-bold">Total: <span class="text-primary"> {{ formatCurrency($cartItems->sum('price')) }}</span></div>
+                                <button class="btn btn-success btn-lg mt-3 px-5 w-100 w-md-auto" type="submit"
+                                    id="submit-button">
+                                    Proceed to Pay
+                                </button>
+                                <p class="fs--1 mt-2 mb-0">By paying, you agree to the <a href="#!">Terms</a></p>
                             </div>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
+        <div class="modal fade" id="addAddressModal" tabindex="-1" role="dialog"
+            aria-labelledby="addAddressModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <form id="address-form" method="POST"
+                        action="{{ route('user.dashboard.addresses.address.store') }}">
+                        @csrf
+                        <div id="method_field"></div> <input type="hidden" name="address_id" id="modal_id">
+
+                        <div class="modal-header bg-light">
+                            <h5 class="modal-title" id="addAddressModalLabel">New Shipping Address</h5>
+                            <button class="btn-close" type="button" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label" for="modal_address">Street Address</label>
+                                <input class="form-control" id="modal_address" name="address" type="text" required />
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label" for="modal_state">State</label>
+                                    <input class="form-control" id="modal_state" name="state" type="text"
+                                        required />
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label" for="modal_zip">Zip Code</label>
+                                    <input class="form-control" id="modal_zip" name="zip_code" type="text"
+                                        required />
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="modal_phone">Phone Number</label>
+                                <input class="form-control" id="modal_phone" name="phone_no" type="text" required />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="modal_country">Country</label>
+                                <select class="form-select" id="modal_country" name="country" required>
+                                    <option value="" selected disabled>Select a country</option>
+                                    @foreach ($countries as $code => $name)
+                                        <option value="{{ $name }}">{{ $name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" id="modal_default" name="is_default" type="checkbox"
+                                    value="1" />
+                                <label class="form-check-label" for="modal_default">Set as default address</label>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary btn-sm" type="button"
+                                data-bs-dismiss="modal">Close</button>
+                            <button class="btn btn-primary btn-sm" type="submit" id="save-address-btn">Save
+                                Address</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
+    <script>
+        document.querySelectorAll('.edit-address-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const form = document.getElementById('address-form');
+                const title = document.getElementById('addAddressModalLabel');
+                const methodField = document.getElementById('method_field');
+
+                title.innerText = 'Edit Shipping Address';
+                // Change action to the update route
+                form.action = `/user/dashboard/addresses/address/${this.dataset.id}`;
+                methodField.innerHTML = '<input type="hidden" name="_method" value="PUT">';
+
+                // Helper function to safely set values
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = val || '';
+                };
+
+                setVal('modal_id', this.dataset.id);
+                setVal('modal_address', this.dataset.address);
+                setVal('modal_state', this.dataset.state);
+                setVal('modal_zip', this.dataset.zip);
+                setVal('modal_phone', this.dataset.phone);
+                setVal('modal_country', this.dataset.country);
+
+                const defaultCheck = document.getElementById('modal_default');
+                if (defaultCheck) {
+                    defaultCheck.checked = this.dataset.default == 1;
+                }
+
+                // Show the modal
+                const modalEl = document.getElementById('addAddressModal');
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
+            });
+        });
+
+        // Reset logic for "Add New"
+        const addNewBtn = document.querySelector('[data-bs-target="#addAddressModal"]');
+        if (addNewBtn) {
+            addNewBtn.addEventListener('click', function() {
+                const form = document.getElementById('address-form');
+                form.reset();
+                form.action = "{{ route('user.dashboard.addresses.address.store') }}";
+                document.getElementById('method_field').innerHTML = '';
+                document.getElementById('addAddressModalLabel').innerText = 'New Shipping Address';
+                document.getElementById('modal_id').value = '';
+            });
+        }
+    </script>
 @endsection

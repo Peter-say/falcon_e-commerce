@@ -76,7 +76,7 @@ function getStatuses($status = null)
 }
 
 
-function formatNumber($number)
+function formatLarge($number)
 {
     if ($number >= 1000000) {
         return number_format($number / 1000000, 1) . 'M';
@@ -85,6 +85,21 @@ function formatNumber($number)
     } else {
         return number_format($number);
     }
+}
+
+function formatNumber($number)
+{
+    return number_format($number, 2);
+}
+
+function formatCurrency($amount, $currencyCode = null)
+{
+    $currency = $currencyCode ? Currency::where('short_name', $currencyCode)->first() : getCurrency();
+    $shippingCost = 20; // Example shipping cost, replace with actual logic if needed
+    if ($currency) {
+        return $currency->symbol . ' ' . formatNumber($amount + $shippingCost);
+    }
+    return formatNumber($amount);
 }
 
 if (!function_exists('getStorageUrl')) {

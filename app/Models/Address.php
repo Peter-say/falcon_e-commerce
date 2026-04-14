@@ -7,17 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class Address extends Model
 {
-    protected $guarded = [];
-
     use HasFactory;
 
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
+    protected $guarded = [];
 
-    public function order()
+    protected $casts = [
+        'is_default' => 'boolean',
+    ];
+
+    public function setAsDefault()
     {
-        return $this->belongsTo(Order::class);
+        self::where('user_id', $this->user_id)
+            ->where('id', '!=', $this->id)
+            ->update(['is_default' => false]);
+
+        return $this->update(['is_default' => true]);
     }
 }

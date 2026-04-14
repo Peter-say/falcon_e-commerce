@@ -1,6 +1,6 @@
 <?php
 
-
+use App\Http\Controllers\Dashboards\User\Address\AddressController;
 use App\Http\Controllers\Dashboards\User\CheckoutController;
 use App\Http\Controllers\Dashboards\User\IndexController;
 use App\Http\Controllers\Dashboards\User\OrderController;
@@ -39,22 +39,27 @@ Route::prefix('shop')->as('shop.')->group(function () {
 
 Route::prefix('user')->as('user.')->group(function () {
   Route::prefix('dashboard')->as('dashboard.')->middleware(['auth'])->group(function () {
-      Route::get('home', [IndexController::class, 'home'])->name('home');
-      Route::get('thank-you', [IndexController::class, 'thankYou'])->name('thank-you');
-      Route::get('checkout', [CheckoutController::class, 'checkout'])->name('checkout');
-      Route::post('/place-order', [OrderController::class, 'placeOrder'])->name('place-order');
-      Route::get('/orders', [OrderController::class, 'orders'])->name('orders');
-      Route::get('/order/{id}/products', [OrderController::class, 'orderProducts'])->name('order.products');
-      Route::get('/wishlist', [WishlistController::class, 'wishlist'])->name('wishlist');
+    Route::get('home', [IndexController::class, 'home'])->name('home');
+    Route::get('thank-you', [IndexController::class, 'thankYou'])->name('thank-you');
+    Route::get('checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+    Route::post('/place-order', [OrderController::class, 'placeOrder'])->name('place-order');
+    Route::get('/orders', [OrderController::class, 'orders'])->name('orders');
+    Route::get('/order/{id}/products', [OrderController::class, 'orderProducts'])->name('order.products');
+    Route::get('/wishlist', [WishlistController::class, 'wishlist'])->name('wishlist');
 
-      Route::get('transaction/{transaction_no}/view', [TransactionController::class, 'view'])->name('view.transaction');
-      Route::get('transaction/{id}/print', [TransactionController::class, 'print'])->name('print.transaction');
+    Route::get('transaction/{transaction_no}/view', [TransactionController::class, 'view'])->name('view.transaction');
+    Route::get('transaction/{id}/print', [TransactionController::class, 'print'])->name('print.transaction');
 
-      Route::post('/stripe/checkout', [StripeController::class, 'initiatePayment'])->name('stripe.checkout');
-      Route::get('/stripe/transaction/webhook', [StripeWebhookController::class, 'handleTransactionWebhook'])->name('stripe.transaction.webhook');
-      // Route::get('/store-stripe-payment-info', [PaymentController::class, 'storePaymentInfo'])->name('store.stripe-payment.info');
+    Route::prefix('addresses')->as('addresses.')->group(function () {
+      Route::post('address/', [AddressController::class, 'store'])->name('address.store');
+      Route::put('/address/{address}', [AddressController::class, 'update'])->name('address.update');
+    });
 
-      
+    Route::post('/stripe/checkout', [StripeController::class, 'initiatePayment'])->name('stripe.checkout');
+    Route::get('/stripe/transaction/webhook', [StripeWebhookController::class, 'handleTransactionWebhook'])->name('stripe.transaction.webhook');
+    // Route::get('/store-stripe-payment-info', [PaymentController::class, 'storePaymentInfo'])->name('store.stripe-payment.info');
+
+
   });
 });
 

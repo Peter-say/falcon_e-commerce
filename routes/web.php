@@ -4,6 +4,7 @@ use App\Http\Controllers\Dashboards\User\Address\AddressController;
 use App\Http\Controllers\Dashboards\User\CheckoutController;
 use App\Http\Controllers\Dashboards\User\IndexController;
 use App\Http\Controllers\Dashboards\User\OrderController;
+use App\Http\Controllers\Dashboards\User\Payment\PaymentController;
 use App\Http\Controllers\Dashboards\User\Payment\StripeController;
 use App\Http\Controllers\Dashboards\User\Payment\StripeWebhookController;
 use App\Http\Controllers\Dashboards\User\TransactionController;
@@ -55,11 +56,17 @@ Route::prefix('user')->as('user.')->group(function () {
       Route::put('/address/{address}', [AddressController::class, 'update'])->name('address.update');
     });
 
-    Route::post('/stripe/checkout', [StripeController::class, 'initiatePayment'])->name('stripe.checkout');
-    Route::get('/stripe/transaction/webhook', [StripeWebhookController::class, 'handleTransactionWebhook'])->name('stripe.transaction.webhook');
-    // Route::get('/store-stripe-payment-info', [PaymentController::class, 'storePaymentInfo'])->name('store.stripe-payment.info');
+    Route::post('/payment/initialize', [PaymentController::class, 'initialize'])
+      ->name('payment.initialize');
 
+    Route::prefix('payment')->name('payment.callback.')->group(function () {
 
+      Route::get('/success', [PaymentController::class, 'success'])
+        ->name('success');
+
+      Route::get('/cancel', [PaymentController::class, 'cancel'])
+        ->name('cancel');
+    });
   });
 });
 

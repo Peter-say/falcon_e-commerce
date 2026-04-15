@@ -34,17 +34,17 @@
                         </tr> --}}
                         <tr class="border-bottom">
                             <th class="ps-0">Shipping</th>
-                            <th class="pe-0 text-end">{{currencySymbol()}}20</th>
+                            <th class="pe-0 text-end">{{ currencySymbol() }}20</th>
                         </tr>
                         <tr>
                             <th class="ps-0 pb-0">Total</th>
-                            <th class="pe-0 text-end pb-0">{{  formatCurrency($cartItems->sum('price')) }}</th>
+                            <th class="pe-0 text-end pb-0">{{ formatCurrency($cartItems->sum('price')) }}</th>
                         </tr>
                     </table>
                 </div>
                 <div class="card-footer d-flex justify-content-between bg-light">
                     <div class="fw-semi-bold">Payable Total</div>
-                    <div class="fw-bold">{{  formatCurrency($cartItems->sum('price')) }}</div>
+                    <div class="fw-bold">{{ formatCurrency($cartItems->sum('price')) }}</div>
                 </div>
             </div>
         </div>
@@ -100,31 +100,65 @@
                     <h5 class="mb-0">Payment Method</h5>
                 </div>
                 <div class="card-body">
-                    <form id="payment-form">
-                        <div class="row gx-2">
-                            <div class="col-6">
-                                <input type="radio" class="btn-check" name="payment-method" id="pay-stripe" checked
-                                    autocomplete="off">
-                                <label class="btn btn-outline-primary w-100 py-3" for="pay-stripe">
+                    <form id="payment-form" action="{{ route('user.dashboard.payment.initialize') }}" method="POST">
+                        @csrf
+
+                        <input type="hidden" name="amount" value="{{ $cartItems->sum('price') }}">
+
+                        <div class="row gx-2 d-flex align-items-stretch">
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="gateway" id="pay-stripe" value="stripe"
+                                    checked autocomplete="off">
+                                <label
+                                    class="btn btn-outline-primary w-100 h-100 py-3 d-flex align-items-center justify-content-center"
+                                    for="pay-stripe">
                                     <div class="d-flex flex-column align-items-center">
                                         <i class="fab fa-stripe fa-2x mb-2"></i>
                                         <span class="fw-bold">Stripe</span>
+                                        <small class="d-block mt-1 opacity-0">&nbsp;</small>
                                     </div>
                                 </label>
                             </div>
 
-                            <div class="col-6">
-                                <input type="radio" class="btn-check" name="payment-method" id="pay-paystack"
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="gateway" id="pay-paystack" value="paystack"
                                     autocomplete="off">
-                                <label class="btn btn-outline-primary w-100 py-3" for="pay-paystack">
+                                <label
+                                    class="btn btn-outline-primary w-100 h-100 py-3 d-flex align-items-center justify-content-center"
+                                    for="pay-paystack">
                                     <div class="d-flex flex-column align-items-center">
-                                        <img src="../../assets/img/logos/paystack-logo.png" alt="Paystack"
-                                            height="32" class="mb-2">
+                                        <img src="../../assets/img/logos/paystack-logo.png" alt="Paystack" height="32"
+                                            class="mb-2">
                                         <span class="fw-bold">Paystack</span>
+                                        <small class="d-block mt-1 opacity-0">&nbsp;</small>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="gateway" id="pay-wallet" value="wallet"
+                                    autocomplete="off"
+                                    {{ auth()->user()->wallet_balance < $cartItems->sum('price') ? 'disabled' : '' }}>
+                                <label
+                                    class="btn btn-outline-primary w-100 h-100 py-3 d-flex align-items-center justify-content-center"
+                                    for="pay-wallet">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <i class="fas fa-wallet fa-2x mb-2"></i>
+                                        <span class="fw-bold">Wallet</span>
+                                        <small class="d-block mt-1 text-dark fw-medium">
+                                            {{ formatCurrency(auth()->user()->wallet_balance) }}
+                                        </small>
                                     </div>
                                 </label>
                             </div>
                         </div>
+
+                        @if (auth()->user()->wallet_balance < $cartItems->sum('price'))
+                            <div class="mt-2 text-center">
+                                <small class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> Insufficient
+                                    wallet balance</small>
+                            </div>
+                        @endif
 
                         <div class="border-bottom border-dashed my-4"></div>
 
@@ -136,7 +170,7 @@
                                     <div class="flex-1">
                                         <h6 class="mb-1">Secure Checkout</h6>
                                         <p class="fs--1 text-muted mb-0">
-                                            Your transaction is encrypted and processed securely via our payment partners.
+                                            Your transaction is encrypted and processed securely.
                                         </p>
                                         <a class="fs--1" href="#!">Learn more about protection</a>
                                     </div>
@@ -145,7 +179,8 @@
                             </div>
 
                             <div class="col-md-5 text-center text-md-end mt-4 mt-md-0">
-                                <div class="fs-2 fw-semi-bold">Total: <span class="text-primary"> {{ formatCurrency($cartItems->sum('price')) }}</span></div>
+                                <div class="fs-2 fw-semi-bold">Total: <span
+                                        class="text-primary">{{ formatCurrency($cartItems->sum('price')) }}</span></div>
                                 <button class="btn btn-success btn-lg mt-3 px-5 w-100 w-md-auto" type="submit"
                                     id="submit-button">
                                     Proceed to Pay
@@ -269,5 +304,19 @@
                 document.getElementById('modal_id').value = '';
             });
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const paymentForm = document.getElementById('payment-form');
+            const submitButton = document.getElementById('submit-button');
+
+            paymentForm.addEventListener('submit', function(e) {
+                // Disable button to prevent multiple clicks
+                submitButton.disabled = true;
+                submitButton.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+
+                // Form will naturally submit the 'gateway' and 'amount' to your controller
+            });
+        });
     </script>
 @endsection

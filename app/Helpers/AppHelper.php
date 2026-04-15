@@ -157,3 +157,8 @@ function currencySymbol()
 {
     return getCurrency()?->symbol;
 }
+
+function currencyCountryCode()
+{
+    return getCurrency()?->short_name;
+}

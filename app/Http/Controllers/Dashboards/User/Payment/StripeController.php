@@ -68,7 +68,7 @@ class StripeController extends Controller
         }
 
         // Fetch address with mark_as_default
-        $address = Address::where('user_id', $user->id)->where('mark_as_default', '1')->first();
+        $address = Address::where('user_id', $user->id)->where('is_default', '1')->first();
 
         // Create a new order
         $order = Order::create([

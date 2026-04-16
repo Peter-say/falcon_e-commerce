@@ -5,7 +5,7 @@
         <div class="card-header">
             <div class="row justify-content-between">
                 <div class="col-md-auto">
-                  @livewire('cart-count')
+                    @livewire('cart-count')
                 </div>
                 <div class="col-md-auto"><a class="btn btn-sm btn-outline-secondary border-300 me-2 shadow-none"
                         href="/"> <span class="fas fa-chevron-left me-1" data-fa-transform="shrink-4"></span>Continue
@@ -30,9 +30,9 @@
             if ({{ Auth::check() ? 'true' : 'false' }}) {
                 window.location = '{{ route('user.dashboard.checkout') }}';
             } else {
-                // Store the current URL in the session
-                sessionStorage.setItem('redirectUrl', window.location.href);
-                window.location = '{{ route('login') }}';
+                // Pass the destination as a query parameter called 'redirect'
+                const checkoutUrl = '{{ route('user.dashboard.checkout') }}';
+                window.location = '{{ route('login') }}?redirect=' + encodeURIComponent(checkoutUrl);
             }
         }
     </script>

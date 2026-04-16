@@ -8,4 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 class Payment extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'transaction_id',
+        'order_id',
+        'amount',
+        'provider',
+        'external_id',
+        'status',
+        'payload'
+    ];
+
+    protected $casts = [
+        'payload' => 'array',
+    ];
 }

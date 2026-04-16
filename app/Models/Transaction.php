@@ -21,6 +21,11 @@ class Transaction extends Model
         return $this->belongsTo(Order::class);
     }
 
+     public function payment()
+    {
+        return $this->belongsTo(Payment::class);
+    }
+
 
     public static function generateTransactionReference()
     {

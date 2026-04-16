@@ -28,19 +28,23 @@ class CartCount extends Component
 
         if (Auth::check()) {
             $user = Auth::user();
-            $cart = $user->cart()->first();
-            
-            if ($cart) {
-                $count = $cart->cartItems()->count();
+            $userCart = $user->cart()->first();
+            if ($userCart) {
+                $count = $userCart->cartItems()->count();
             }
 
-            $guestCartItems = session()->get('cartItems');
-            if ($guestCartItems) {
-                $count += count($guestCartItems);
+            // Check if there's a guest cart waiting to be merged
+            $guestCartId = session()->get('guest_cart_id');
+            $guestCart = Cart::where('id', $guestCartId)->whereNull('user_id')->first();
+            if ($guestCart) {
+                $count += $guestCart->cartItems()->count();
             }
         } else {
             $sessionId = session()->getId();
-            $cart = Cart::where('session_id', $sessionId)->first();
+            $guestCartId = session()->get('guest_cart_id');
+            $cart = Cart::where('id', $guestCartId)
+                ->orWhere('session_id', $sessionId)
+                ->first();
 
             if ($cart) {
                 $count = $cart->cartItems()->count();

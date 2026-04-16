@@ -82,61 +82,67 @@ class ShoppingCart extends Component
     public function updateCartItems()
     {
         if (Auth::check()) {
-            // User is authenticated
             $user = Auth::user();
-            // Retrieve guest cart items from the session
-            $guestCartItems = session()->get('cartItems');
+            // Get or Create the user's permanent cart
+            $userCart = Cart::firstOrCreate(['user_id' => $user->id], ['status' => 'user']);
 
-            // Ensure $guestCartItems is an array
-            $guestCartItems = $guestCartItems ?: [];
+            // Move items from Guest ID to User ID
+            $this->associateGuestCartItems($userCart);
 
-            $cart = Cart::with('user')->where('user_id', $user->id)->first();
-            if ($cart) {
-                // Merge guest cart items with the user's cart items
-                if (!empty($guestCartItems)) {
-                    $this->associateGuestCartItems();
-                }
-
-
-                // Retrieve updated cart items associated with the user's cart
-                $this->cartItems = $cart->cartItems;
-            } else {
-                $this->cartItems = [];
-            }
+            $this->cartItems = $userCart->cartItems()->with('product')->get();
         } else {
-            // User is not authenticated (guest)
             $sessionId = session()->getId();
-            $cart = Cart::where('session_id', $sessionId)->first();
+            // Guest view: check session_id OR the stashed guest_cart_id
+            $guestCartId = session()->get('guest_cart_id');
+            $cart = Cart::where('id', $guestCartId)
+                ->orWhere('session_id', $sessionId)
+                ->first();
 
-            // Retrieve cart items associated with the guest cart
-            $this->cartItems = $cart ? $cart->cartItems : [];
+            $this->cartItems = $cart ? $cart->cartItems()->with('product')->get() : collect();
         }
+
+        $this->calculateTotalPrice();
     }
 
-    public function associateGuestCartItems()
+    public function associateGuestCartItems($userCart)
     {
-        if (Auth::check()) {
-            // User is authenticated
-            $user = Auth::user();
-            $guestCartItems = session()->get('cartItems');
-            if ($guestCartItems) {
-                // Associate the guest cart items with the authenticated user
-                foreach ($guestCartItems as $cartItemData) {
-                    $cartItem = new CartItem();
-                    $cartItem->cart_id = $user->cart->first()->id;
-                    $cartItem->product_id = $cartItemData['product_id'];
-                    $cartItem->quantity = $cartItemData['quantity'];
-                     $cartItem->price = $cartItemData['price'];
-                    // Set other cart item data
-                    $cartItem->save();
-                }
+        $sessionItems = session()->get('cartItems');
 
-                // Clear the guest cart items from the session
-                session()->forget('cartItems');
+        if ($sessionItems && is_array($sessionItems)) {
+            foreach ($sessionItems as $itemData) {
+                // Find or update the item in the User's database cart
+                $existing = CartItem::where('cart_id', $userCart->id)
+                    ->where('product_id', $itemData['product_id'])
+                    ->where('size', $itemData['size'] ?? null)
+                    ->first();
+
+                if ($existing) {
+                    // If the user already had this item, just add the quantities
+                    $existing->increment('quantity', $itemData['quantity']);
+                } else {
+                    // Otherwise, create a new row for the user
+                    CartItem::create([
+                        'cart_id'    => $userCart->id,
+                        'product_id' => $itemData['product_id'],
+                        'quantity'   => $itemData['quantity'],
+                        'price'      => $itemData['price'],
+                        'size'       => $itemData['size'] ?? null,
+                    ]);
+                }
             }
+
+            // Cleanup: Clear the session array so it doesn't merge again on next refresh
+            session()->forget('cartItems');
+            session()->forget('guest_cart_id');
+
+            // Optional: Delete any old Guest Cart rows in the DB to keep it clean
+            Cart::where('session_id', session()->get('_previous.url')) // Attempt to find old session
+                ->whereNull('user_id')
+                ->delete();
+
+            $this->dispatch('cartUpdated');
         }
     }
-
     public function render()
     {
         return view('livewire.cart.shopping-cart');

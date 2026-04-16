@@ -8,6 +8,7 @@ use App\Http\Controllers\Dashboards\User\Payment\PaymentController;
 use App\Http\Controllers\Dashboards\User\Payment\StripeController;
 use App\Http\Controllers\Dashboards\User\Payment\StripeWebhookController;
 use App\Http\Controllers\Dashboards\User\TransactionController;
+use App\Http\Controllers\Dashboards\User\WalletController;
 use App\Http\Controllers\Dashboards\User\WishlistController;
 use App\Http\Controllers\Web\ProductController;
 use App\Http\Controllers\Web\CartController;
@@ -66,6 +67,10 @@ Route::prefix('user')->as('user.')->group(function () {
 
       Route::get('/cancel', [PaymentController::class, 'cancel'])
         ->name('cancel');
+    });
+
+    Route::prefix('wallet')->as('wallet.')->group(function() {
+       Route::post('fund', [WalletController::class, 'fund'])->name('fund');
     });
   });
 });

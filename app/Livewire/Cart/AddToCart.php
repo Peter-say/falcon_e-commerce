@@ -59,7 +59,7 @@ class AddToCart extends Component
             $user = Auth::user();
             $userCart = Cart::firstOrCreate(
                 ['user_id' => $user->id],
-                ['status' => 'User']
+                ['status' => 'user']
             );
         } else {
             $userCart = $this->getGuestCart();
@@ -116,17 +116,23 @@ class AddToCart extends Component
 
     private function getGuestCart()
     {
-        $sessionId = Session::getId();
+        $sessionId = session()->getId();
 
-        // Find or create a guest cart based on the session ID
-        $guestCart = Cart::where('session_id', $sessionId)->first();
+        // Search for any existing guest cart with this session
+        $guestCart = Cart::where('session_id', $sessionId)
+            ->whereNull('user_id')
+            ->first();
 
         if (!$guestCart) {
-            $guestCart = new Cart();
-            $guestCart->session_id = $sessionId;
-            $guestCart->status = 'guest';
-            $guestCart->save();
+            $guestCart = Cart::create([
+                'session_id' => $sessionId,
+                'status' => 'guest'
+            ]);
         }
+
+        // Explicitly write to session
+        session()->put('guest_cart_id', $guestCart->id);
+        session()->save(); // Force save to database/cookie immediately
 
         return $guestCart;
     }

@@ -138,7 +138,7 @@
                             <div class="col-4">
                                 <input type="radio" class="btn-check" name="gateway" id="pay-wallet" value="wallet"
                                     autocomplete="off"
-                                    {{ auth()->user()->wallet_balance < $cartItems->sum('price') ? 'disabled' : '' }}>
+                                    {{ auth()->user()->wallet->balance < $cartItems->sum('price') ? 'disabled' : '' }}>
                                 <label
                                     class="btn btn-outline-primary w-100 h-100 py-3 d-flex align-items-center justify-content-center"
                                     for="pay-wallet">
@@ -146,17 +146,22 @@
                                         <i class="fas fa-wallet fa-2x mb-2"></i>
                                         <span class="fw-bold">Wallet</span>
                                         <small class="d-block mt-1 text-dark fw-medium">
-                                            {{ formatCurrency(auth()->user()->wallet_balance) }}
+                                            {{ formatCurrency(auth()->user()->wallet->balance) }}
                                         </small>
                                     </div>
                                 </label>
                             </div>
                         </div>
 
-                        @if (auth()->user()->wallet_balance < $cartItems->sum('price'))
+                        @if (auth()->user()->wallet->balance < $cartItems->sum('price'))
                             <div class="mt-2 text-center">
-                                <small class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> Insufficient
-                                    wallet balance</small>
+                                <small class="text-danger">
+                                    <i class="fas fa-exclamation-circle me-1"></i> Insufficient wallet balance.
+                                    <a href="javascript:void(0)" class="text-primary fw-bold ms-1" data-bs-toggle="modal"
+                                        data-bs-target="#fundWalletModal">
+                                        Fund Wallet Now
+                                    </a>
+                                </small>
                             </div>
                         @endif
 
@@ -192,119 +197,12 @@
                 </div>
             </div>
         </div>
-        <div class="modal fade" id="addAddressModal" tabindex="-1" role="dialog"
-            aria-labelledby="addAddressModalLabel" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <form id="address-form" method="POST"
-                        action="{{ route('user.dashboard.addresses.address.store') }}">
-                        @csrf
-                        <div id="method_field"></div> <input type="hidden" name="address_id" id="modal_id">
-
-                        <div class="modal-header bg-light">
-                            <h5 class="modal-title" id="addAddressModalLabel">New Shipping Address</h5>
-                            <button class="btn-close" type="button" data-bs-dismiss="modal"
-                                aria-label="Close"></button>
-                        </div>
-
-                        <div class="modal-body">
-                            <div class="mb-3">
-                                <label class="form-label" for="modal_address">Street Address</label>
-                                <input class="form-control" id="modal_address" name="address" type="text" required />
-                            </div>
-                            <div class="row">
-                                <div class="col-6 mb-3">
-                                    <label class="form-label" for="modal_state">State</label>
-                                    <input class="form-control" id="modal_state" name="state" type="text"
-                                        required />
-                                </div>
-                                <div class="col-6 mb-3">
-                                    <label class="form-label" for="modal_zip">Zip Code</label>
-                                    <input class="form-control" id="modal_zip" name="zip_code" type="text"
-                                        required />
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="modal_phone">Phone Number</label>
-                                <input class="form-control" id="modal_phone" name="phone_no" type="text" required />
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label" for="modal_country">Country</label>
-                                <select class="form-select" id="modal_country" name="country" required>
-                                    <option value="" selected disabled>Select a country</option>
-                                    @foreach ($countries as $code => $name)
-                                        <option value="{{ $name }}">{{ $name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" id="modal_default" name="is_default" type="checkbox"
-                                    value="1" />
-                                <label class="form-check-label" for="modal_default">Set as default address</label>
-                            </div>
-                        </div>
-
-                        <div class="modal-footer">
-                            <button class="btn btn-secondary btn-sm" type="button"
-                                data-bs-dismiss="modal">Close</button>
-                            <button class="btn btn-primary btn-sm" type="submit" id="save-address-btn">Save
-                                Address</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+        {{-- Include the modal here --}}
+        @include('partials._fund_wallet_modal')
+        @include('partials._fund_wallet_modal')
     </div>
     <script>
-        document.querySelectorAll('.edit-address-btn').forEach(button => {
-            button.addEventListener('click', function() {
-                const form = document.getElementById('address-form');
-                const title = document.getElementById('addAddressModalLabel');
-                const methodField = document.getElementById('method_field');
-
-                title.innerText = 'Edit Shipping Address';
-                // Change action to the update route
-                form.action = `/user/dashboard/addresses/address/${this.dataset.id}`;
-                methodField.innerHTML = '<input type="hidden" name="_method" value="PUT">';
-
-                // Helper function to safely set values
-                const setVal = (id, val) => {
-                    const el = document.getElementById(id);
-                    if (el) el.value = val || '';
-                };
-
-                setVal('modal_id', this.dataset.id);
-                setVal('modal_address', this.dataset.address);
-                setVal('modal_state', this.dataset.state);
-                setVal('modal_zip', this.dataset.zip);
-                setVal('modal_phone', this.dataset.phone);
-                setVal('modal_country', this.dataset.country);
-
-                const defaultCheck = document.getElementById('modal_default');
-                if (defaultCheck) {
-                    defaultCheck.checked = this.dataset.default == 1;
-                }
-
-                // Show the modal
-                const modalEl = document.getElementById('addAddressModal');
-                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-                modal.show();
-            });
-        });
-
-        // Reset logic for "Add New"
-        const addNewBtn = document.querySelector('[data-bs-target="#addAddressModal"]');
-        if (addNewBtn) {
-            addNewBtn.addEventListener('click', function() {
-                const form = document.getElementById('address-form');
-                form.reset();
-                form.action = "{{ route('user.dashboard.addresses.address.store') }}";
-                document.getElementById('method_field').innerHTML = '';
-                document.getElementById('addAddressModalLabel').innerText = 'New Shipping Address';
-                document.getElementById('modal_id').value = '';
-            });
-        }
-
+       
         document.addEventListener('DOMContentLoaded', function() {
             const paymentForm = document.getElementById('payment-form');
             const submitButton = document.getElementById('submit-button');

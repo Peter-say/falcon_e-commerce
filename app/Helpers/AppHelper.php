@@ -95,9 +95,8 @@ function formatNumber($number)
 function formatCurrency($amount, $currencyCode = null)
 {
     $currency = $currencyCode ? Currency::where('short_name', $currencyCode)->first() : getCurrency();
-    $shippingCost = 20; // Example shipping cost, replace with actual logic if needed
     if ($currency) {
-        return $currency->symbol . ' ' . formatNumber($amount + $shippingCost);
+        return $currency->symbol . ' ' . formatNumber($amount);
     }
     return formatNumber($amount);
 }

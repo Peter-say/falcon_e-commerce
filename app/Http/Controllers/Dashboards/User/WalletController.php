@@ -4,50 +4,71 @@ namespace App\Http\Controllers\Dashboards\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use App\Models\User;
+use App\Services\Finance\Payment\PaymentService;
+use App\Services\Finance\Wallet\WalletService;
+use App\Services\General\ActivityLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class WalletController extends Controller
 {
+    protected $wallet_service;
+
+    public function __construct()
+    {
+        $this->wallet_service = new WalletService();
+    }
     public function showBalance()
     {
         $user = Auth::user();
         $wallet = $user->wallet;
     }
-    public function addFunds(Request $request)
+    public function fund(Request $request)
     {
-        $user = Auth::user();
-        $wallet = $user->wallet;
+        $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'gateway' => 'required|string'
+        ]);
 
-        // Perform validation on the request data
+        try {
+            // Just call the service
+            $result = $this->wallet_service->initiateFunding(
+                $request->amount,
+                strtolower($request->gateway)
+            );
 
-        // Update the wallet balance
-        $wallet->balance += $request->input('amount');
-        $wallet->save();
+            if (isset($result['type']) && $result['type'] === 'redirect') {
+                return redirect()->to($result['url']);
+            }
 
-        // Redirect or display success message
+            return back()->with('error_message', 'Payment initialization failed.');
+        } catch (\Throwable $th) {
+            ActivityLogService::write('error', 'WALLET_FUNDING_INIT_FAILED', [
+                'amount' => $request->amount,
+                'reason' => $th->getMessage(),
+            ]);
+
+            return back()->with('error_message', 'Unable to initiate funding: ' . $th->getMessage());
+        }
     }
 
 
     public function deductFunds(Request $request)
     {
-        $user = Auth::user();
-        $wallet = $user->wallet;
-
-        if ($wallet->balance < $request->input('amount')) {
-            return back()->with('error_message', 'Insufficient balance');
+        try {
+            $user = User::getAuthenticatedUser();
+            $amount = $request->input('amount');
+            $order_id = $request->input('order_id');
+            $this->wallet_service->charge($user, $amount, $order_id);
+            return back()->with('success_message', 'Wallet deducted successfully');
+        } catch (\Throwable $th) {
+            ActivityLogService::write('error', 'WALLET_PAYMENT_FAILED', [
+                'amount' => $request->amount,
+                'reason' => $th->getMessage(),
+                'gateway_response' => $th->getTraceAsString()
+            ]);
+            return back()->with('error_message', 'Unable to process this transaction');
         }
-        $deductedAmount = $request->input('amount');
-        // Deduct funds from the user's wallet
-        $wallet->balance -= $deductedAmount;
-        $wallet->save();
-
-        // Create a new transaction record to collect the deducted amount from wallet
-        $transaction = new Transaction();
-        $transaction->user_id = $user->id;
-        $transaction->amount = $deductedAmount;
-        $transaction->type = 'deduction';
-        $transaction->save();
-        return back()->with('success_message', 'Your payment has been made successfully');
     }
 }
